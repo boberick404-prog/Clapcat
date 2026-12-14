@@ -53,6 +53,10 @@ h2{font-family:'Pirata One',serif;font-weight:400;font-size:clamp(48px,12vw,96px
 .grid figure img,.grid figure video{width:100%;display:block;background:#111;aspect-ratio:1/1;object-fit:cover;filter:grayscale(1);transition:filter .6s ease}
 body.color .grid figure img,body.color .grid figure video,body.color .crew{filter:grayscale(0)}
 footer{padding:50px 22px calc(70px + env(safe-area-inset-bottom));text-align:center;opacity:.45}
+.ca{display:flex;align-items:flex-start;gap:12px;margin:0 0 28px;padding:12px 14px;border:1px solid rgba(232,220,192,.35);background:rgba(19,18,16,.45)}
+.ca .k{flex:none;padding-top:3px;color:#e8dcc0;opacity:.75}
+.ca code{flex:1;min-width:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;line-height:1.45;color:#e8dcc0;word-break:break-all;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.ca button{flex:none;border:1px solid rgba(232,220,192,.55);background:transparent;color:#e8dcc0;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:8px 10px;cursor:pointer}
 #memes .grid figure{cursor:pointer}
 #lb{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .3s ease-out,visibility .3s ease-out;touch-action:none}
 #lb.on{opacity:1;visibility:visible}
@@ -68,7 +72,8 @@ footer{padding:50px 22px calc(70px + env(safe-area-inset-bottom));text-align:cen
 <div id="load"><div><span class="mono" id="lp">0%</span></div></div>
 </div><div id="pin"></div><div id="page">
 <section id="links"><h2 style="margin-top:0">CLAPCAT</h2>
-<p style="opacity:.7;line-height:1.7;margin:-14px 0 36px;max-width:520px">Just smile and clap.</p>
+<p style="opacity:.7;line-height:1.7;margin:-14px 0 18px;max-width:520px">Just smile and clap.</p>
+<div class="ca"><span class="mono k">CA</span><code id="ca">5BjfgmtfqvNpAWx1CnZynoWLWNMnrwHLhTFzQ81vkEc8</code><button type="button" id="cacopy">Copy</button></div>
 <div class="links">
 <a href="https://x.com/theclapcat" target="_blank" rel="noopener"><span>X / @theclapcat</span><span>↗</span></a>
 <a href="https://www.tiktok.com/@clappingcatfansol" target="_blank" rel="noopener"><span>TikTok @clappingcatfansol</span><span>↗</span></a>
@@ -336,6 +341,23 @@ lb.addEventListener('pointerdown',e=>{
   if(e.target.closest('button'))return;
   swipe={x:e.clientX,y:e.clientY,id:e.pointerId};
 },{passive:true});
+const CA='5BjfgmtfqvNpAWx1CnZynoWLWNMnrwHLhTFzQ81vkEc8';
+document.getElementById('cacopy').addEventListener('click',async()=>{
+  const btn=document.getElementById('cacopy');
+  let ok=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(CA);ok=true}}catch(e){}
+  if(!ok){
+    const ta=document.createElement('textarea');
+    ta.value=CA;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.fontSize='16px';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,CA.length);
+    try{ok=document.execCommand('copy')}catch(e){}
+    ta.remove();
+  }
+  if(!ok)return;
+  const prev=btn.textContent;btn.textContent='Copied';
+  setTimeout(()=>{btn.textContent=prev},1400);
+});
 lb.addEventListener('pointerup',e=>{
   if(!swipe||e.pointerId!==swipe.id)return;
   const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;
