@@ -49,6 +49,13 @@ h2{font-family:'Pirata One',serif;font-weight:400;font-size:clamp(48px,12vw,96px
 .sw[data-mode=color] .pill{transform:translateX(100%)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:22px}}
+@media(min-width:1100px){
+  #pin{height:200vh;height:200svh;height:200lvh}
+  section{padding:56px 22px}
+  #memes{padding-top:28px}
+  #memes .grid{grid-template-columns:repeat(5,1fr);gap:14px}
+  h2{margin-bottom:22px}
+}
 .grid figure{margin:0}
 .grid figure img,.grid figure video{width:100%;display:block;background:#111;aspect-ratio:1/1;object-fit:cover;filter:grayscale(1);transition:filter .6s ease}
 body.color .grid figure img,body.color .grid figure video,body.color .crew{filter:grayscale(0)}
@@ -147,14 +154,17 @@ function paint(i){
   if(!usable(im))return;
   const W=cv.width,H=cv.height;if(!W||!H)return;
   const iw=im.width,ih=im.height,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;
+  let x=(W-w)/2,y=(H-h)/2;
+  if(h>H+1)y=0;
   cx.imageSmoothingEnabled=true;
   cx.fillStyle='#131210';cx.fillRect(0,0,W,H);
-  cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+  cx.drawImage(im,x,y,w,h);
   cur=i;window.__frame=i;
 }
+function seqMul(){return innerWidth>=1100?1.6:5}
 function onScroll(){
   const view=viewH||innerHeight;
-  const u=Math.min(1,Math.max(0,scrollY/(view*5)));
+  const u=Math.min(1,Math.max(0,scrollY/(view*seqMul())));
   target=u*(N-1);
 }
 const hint=document.getElementById('hint');
