@@ -393,7 +393,7 @@ lb.addEventListener('pointerup',e=>{
 },{passive:true});
 </script>
 <style>
-#snd{position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:50;width:40px;height:40px;border-radius:50%;border:1px solid rgba(232,220,192,.35);background:rgba(19,18,16,.6);color:#e8dcc0;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:0}
+#snd{position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:50;width:40px;height:40px;border-radius:50%;border:1px solid rgba(232,220,192,.35);background:rgba(19,18,16,.78);color:#e8dcc0;display:grid;place-items:center;cursor:pointer;padding:0}
 #snd svg{width:18px;height:18px;display:block}
 #snd .on{display:none}#snd.playing .on{display:block}#snd.playing .off{display:none}
 #ytbox{position:fixed;left:-9999px;top:0;width:200px;height:200px;opacity:0;pointer-events:none}
@@ -404,14 +404,15 @@ lb.addEventListener('pointerup',e=>{
 (function(){
   const btn=document.getElementById('snd');let player=null,ok=false,want=false;
   function set(on){btn.classList.toggle('playing',on);btn.setAttribute('aria-label',on?'Mute music':'Unmute music')}
-  function apply(){if(!ok)return;if(want){player.unMute();player.setVolume(70);player.playVideo()}else{player.mute()}}
+  function apply(){if(!ok)return;if(want){player.unMute();player.setVolume(70);player.playVideo()}else{player.pauseVideo()}}
   window.onYouTubeIframeAPIReady=function(){
-    player=new YT.Player('yt',{videoId:'vZa0Yh6e7dw',playerVars:{autoplay:1,mute:1,loop:1,playlist:'vZa0Yh6e7dw',controls:0,playsinline:1},
-      events:{onReady:function(){ok=true;player.mute();player.playVideo();apply()},
+    player=new YT.Player('yt',{videoId:'vZa0Yh6e7dw',playerVars:{autoplay:0,loop:1,playlist:'vZa0Yh6e7dw',controls:0,playsinline:1},
+      events:{onReady:function(){ok=true;if(want)apply()},
               onStateChange:function(e){if(e.data===0){player.seekTo(0);player.playVideo()}}}});
   };
-  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
-  btn.addEventListener('click',function(){want=!want;set(want);apply()});
+  let loaded=false;function load(){if(loaded)return;loaded=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
+  btn.addEventListener('click',function(){want=!want;set(want);load();apply()});
+  setTimeout(load,5000);
 })();
 </script>
 </body></html>
