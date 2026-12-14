@@ -10,18 +10,15 @@
 html{background:#0a0a0a}
 body{background:#0a0a0a;color:#f2efe6;font-family:'IBM Plex Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
 .mono{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-#track{height:720vh;position:relative}
-#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0a0a0a}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#track{height:720vh;height:720lvh;position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#0a0a0a}
+canvas{position:absolute;top:0;left:0;display:block;background:#0a0a0a}
 #stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55));pointer-events:none}
-#top{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:20px;right:20px;display:flex;justify-content:space-between;z-index:3;text-shadow:0 1px 8px #000}
 #scroll{position:absolute;bottom:28px;left:20px;z-index:3;text-shadow:0 1px 8px #000;transition:opacity .3s}
 #scroll i{display:block;width:1px;height:38px;background:#f2efe6;margin-top:10px;animation:d 1.6s infinite}
 @keyframes d{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-#title{position:absolute;left:0;right:0;bottom:12vh;text-align:center;z-index:3;font-family:'Pirata One',serif;font-size:clamp(64px,18vw,200px);line-height:1;opacity:0;transition:opacity .4s;text-shadow:0 2px 24px #000}
 #load{position:absolute;inset:0;display:grid;place-items:center;background:#0a0a0a;z-index:5;transition:opacity .5s}
-#load b{font-family:'Pirata One',serif;font-weight:400;font-size:44px}
-#load span{display:block;margin-top:8px;opacity:.6;text-align:center}
+#load span{display:block;opacity:.6;text-align:center}
 section{padding:90px 22px;max-width:1100px;margin:0 auto}
 h2{font-family:'Pirata One',serif;font-weight:400;font-size:clamp(48px,12vw,96px);line-height:1;margin:10px 0 36px}
 .links a{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-top:1px solid #333;color:inherit;text-decoration:none;font-size:15px}
@@ -44,16 +41,14 @@ footer{padding:50px 22px 70px;text-align:center;opacity:.45}
 </style></head><body>
 <div id="track"><div id="stage">
 <canvas id="c"></canvas>
-<div id="top" class="mono"><span>Clapcat | Meme Cat &amp; Creator</span></div>
-<div id="title">CLAPCAT</div>
 <div id="scroll" class="mono">Scroll<i></i></div>
-<div id="load"><div><b>CLAPCAT</b><span class="mono" id="lp">0%</span></div></div>
+<div id="load"><div><span class="mono" id="lp">0%</span></div></div>
 </div></div>
 <section id="links"><p class="mono" style="opacity:.6">Find him</p><h2>CLAPCAT</h2>
 <p style="opacity:.7;line-height:1.7;margin:-14px 0 36px;max-width:520px">The grinning black cat who claps. Memes, clips and whatever he does next.</p>
 <div class="links">
 <a href="https://x.com/Clappingcat" target="_blank" rel="noopener"><span>X / @Clappingcat</span><span>↗</span></a>
-<a href="https://x.com/conradlucas78" target="_blank" rel="noopener"><span>X / @conradlucas78</span><span>↗</span></a>
+<a href="https://www.tiktok.com/@clappingcatfansol" target="_blank" rel="noopener"><span>TikTok @clappingcatfansol</span><span>↗</span></a>
 </div>
 <div class="modebar"><span class="mono lbl">Clips</span>
 <div class="sw" id="sw" data-mode="bw" role="group" aria-label="Clip color mode"><span class="pill"></span><button data-m="bw" class="on" type="button">B&amp;W</button><button data-m="color" type="button">Color</button></div></div>
@@ -69,34 +64,78 @@ footer{padding:50px 22px 70px;text-align:center;opacity:.45}
 </div></section>
 <footer class="mono">© Clapcat</footer>
 <script>
-const N=246,WALK=71; // 246 frames: walk is 2x interpolated (idx 0..142), rest are the real frames
-const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false}),track=document.getElementById('track');
-const blobs=new Array(N),bmp=new Array(N),pend=new Set();
-let loaded=0,shown=0,target=0,cur=-1,started=false,lastSY=-1,dir=1;
-const WIN=18;
-function fit(){const d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);cur=-1}
-// progress 0..1 -> frame index (float); walk segment has 2x frames so scroll time stays natural
-function idxOf(p){const u=p*174;return u<=WALK?u*2:WALK+u}
-function nearest(i){for(let k=0;k<N;k++){const a=bmp[i-k],b=bmp[i+k];if(a)return a;if(b)return b}return null}
-function ensure(i){const lo=Math.max(0,i-WIN+(dir<0?-12:0)),hi=Math.min(N-1,i+WIN+(dir>0?12:0));
- for(let k=lo;k<=hi;k++){if(!bmp[k]&&blobs[k]&&!pend.has(k)){pend.add(k);createImageBitmap(blobs[k]).then(b=>{bmp[k]=b;pend.delete(k)}).catch(()=>pend.delete(k))}}
- for(let k=0;k<N;k++){if(bmp[k]&&(k<lo-8||k>hi+8)){bmp[k].close();bmp[k]=null}}}
-function paint(i){const im=nearest(i);if(!im)return;cur=i;const W=cv.width,H=cv.height,s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;cx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
-function onScroll(){const max=track.offsetHeight-innerHeight,y=scrollY,p=Math.min(1,Math.max(0,y/max));if(lastSY>=0&&y!==lastSY)dir=y>lastSY?1:-1;lastSY=y;target=idxOf(p);
- document.getElementById('scroll').style.opacity=p<.02?1:0;document.getElementById('title').style.opacity=p>.985?1:0}
-function tick(){ // ease the drawn frame toward the scroll target every display frame
- if(started){const d=target-shown;shown=Math.abs(d)<.02?target:shown+d*.16;const i=Math.round(shown);ensure(i);if(i!==cur||!bmp[i])paint(i)}
- requestAnimationFrame(tick)}
-async function fetchFrame(i){try{const r=await fetch('seq_v2/'+String(i+1).padStart(4,'0')+'.webp');blobs[i]=await r.blob()}catch(e){}loaded++;document.getElementById('lp').textContent=Math.round(loaded/N*100)+'%'}
+// Walk files 0001-0143 were 2x minterpolate. Even indexes are the real frames;
+// the in-between odds are softer, smeared interpolations and are not used.
+const FRAMES=[];
+for(let i=0;i<=142;i+=2)FRAMES.push(i);
+for(let i=143;i<246;i++)FRAMES.push(i);
+const N=FRAMES.length;
+const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false}),track=document.getElementById('track'),stage=document.getElementById('stage');
+const bmp=new Array(N);
+let shown=0,target=0,cur=-1,ready=false,appliedW=0,appliedH=0,appliedD=0;
+function fit(){
+  const cssW=stage.clientWidth,cssH=stage.clientHeight;
+  if(cssW<2||cssH<2)return;
+  const d=Math.max(1,devicePixelRatio||1);
+  if(cssW===appliedW&&cssH===appliedH&&d===appliedD)return;
+  appliedW=cssW;appliedH=cssH;appliedD=d;
+  const bw=Math.round(cssW*d),bh=Math.round(cssH*d);
+  cv.style.width=cssW+'px';cv.style.height=cssH+'px';
+  if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}
+  cur=-1;
+  if(ready)paint(Math.round(shown));
+}
+let resizeTimer=0;
+function scheduleFit(){clearTimeout(resizeTimer);resizeTimer=setTimeout(fit,150)}
+function idxOf(p){return Math.min(N-1,Math.max(0,p*(N-1)))}
+function usable(im){return !!(im&&im.width>0&&im.height>0)}
+function nearest(i){i=Math.max(0,Math.min(N-1,i|0));for(let k=0;k<N;k++){const a=bmp[i-k],b=bmp[i+k];if(usable(a))return a;if(k&&usable(b))return b}return null}
+function paint(i){
+  i=Math.max(0,Math.min(N-1,i|0));
+  const im=usable(bmp[i])?bmp[i]:nearest(i);
+  if(!usable(im))return;
+  const W=cv.width,H=cv.height;if(!W||!H)return;
+  const iw=im.width,ih=im.height,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;
+  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  cx.fillStyle='#0a0a0a';cx.fillRect(0,0,W,H);
+  cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+  cur=i;window.__frame=i;
+}
+function onScroll(){
+  const view=stage.clientHeight||innerHeight,max=Math.max(1,track.offsetHeight-view);
+  const p=Math.min(1,Math.max(0,scrollY/max));
+  target=idxOf(p);
+  document.getElementById('scroll').style.opacity=p<.02?1:0;
+}
+function tick(){
+  if(ready){
+    const d=target-shown;
+    shown=Math.abs(d)<.02?target:shown+d*.15;
+    const i=Math.round(shown);
+    if(i!==cur)paint(i);
+  }
+  requestAnimationFrame(tick);
+}
 (async()=>{
- fit();await fetchFrame(0);bmp[0]=await createImageBitmap(blobs[0]);paint(0);started=true;
- // fetch the whole sequence (compressed) up front, 6 at a time, coarse order first
- const order=[];for(let i=1;i<N;i+=5)order.push(i);for(let i=1;i<N;i++)if((i-1)%5)order.push(i);
- for(let k=0;k<order.length;k+=6){await Promise.all(order.slice(k,k+6).map(fetchFrame));
-  if(k===48){const l=document.getElementById('load');l.style.opacity=0;setTimeout(()=>l.style.display='none',500)}}
- window.__ready=true;
+  fit();
+  const lp=document.getElementById('lp');
+  let done=0;
+  for(let k=0;k<N;k+=4){
+    await Promise.all(FRAMES.slice(k,k+4).map(async(fileIdx,j)=>{
+      const i=k+j;
+      const r=await fetch('seq_v2/'+String(fileIdx+1).padStart(4,'0')+'.webp');
+      bmp[i]=await createImageBitmap(await r.blob());
+      done++;lp.textContent=Math.round(done/N*100)+'%';
+    }));
+  }
+  onScroll();shown=target;paint(Math.round(shown));
+  const l=document.getElementById('load');l.style.opacity=0;setTimeout(()=>l.style.display='none',500);
+  ready=true;window.__ready=true;window.__frames=N;
 })();
-addEventListener('resize',()=>{fit();});addEventListener('scroll',onScroll,{passive:true});onScroll();requestAnimationFrame(tick);
+addEventListener('resize',scheduleFit);
+if(window.visualViewport)visualViewport.addEventListener('resize',scheduleFit);
+if(window.ResizeObserver)new ResizeObserver(scheduleFit).observe(stage);
+addEventListener('scroll',onScroll,{passive:true});onScroll();requestAnimationFrame(tick);
 // color / b&w
 const sw=document.getElementById('sw');
 function setMode(m,save){document.body.classList.toggle('color',m==='color');sw.dataset.mode=m;sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));if(save)try{localStorage.setItem('clapcat_mode',m)}catch(e){}}
