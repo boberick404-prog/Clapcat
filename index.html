@@ -87,10 +87,8 @@ footer{padding:50px 22px calc(70px + env(safe-area-inset-bottom));text-align:cen
 <footer class="mono">© Clapcat</footer>
 </div></div>
 <script>
-// Walk files 0001-0143 were 2x minterpolate. Even indexes are the real frames;
-// the in-between odds are softer, smeared interpolations and are not used.
+// Only the mat/floor clip, files 0144-0246. The outdoor walk before 0144 is a different shot.
 const FRAMES=[];
-for(let i=0;i<=142;i+=2)FRAMES.push(i);
 for(let i=143;i<246;i++)FRAMES.push(i);
 const N=FRAMES.length;
 const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false}),track=document.getElementById('track'),stage=document.getElementById('stage');
