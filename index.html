@@ -12,20 +12,20 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{margin:0;background:#131210;min-height:100vh;min-height:100svh;min-height:100dvh}
 body{margin:0;background:transparent;min-height:100vh;min-height:100svh;min-height:100dvh;color:#f2efe6;font-family:'IBM Plex Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.16;background:url("grain.svg?v=2c053da") 0 0/160px 160px repeat;mix-blend-mode:overlay}
-body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.4) 100%),linear-gradient(90deg,rgba(0,0,0,.22),transparent 12%,transparent 88%,rgba(0,0,0,.22))}
+body::before{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.16;background:url("grain.svg?v=2c053da") 0 0/160px 160px repeat;mix-blend-mode:overlay;will-change:transform}
+body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.4) 100%),linear-gradient(90deg,rgba(0,0,0,.22),transparent 12%,transparent 88%,rgba(0,0,0,.22));will-change:transform}
 @media(min-width:1000px){
  body::before,body::after{display:none}
  html{background-color:#131210;background-image:radial-gradient(ellipse at center,transparent 46%,rgba(0,0,0,.42) 100%),linear-gradient(90deg,rgba(0,0,0,.18),transparent 10%,transparent 90%,rgba(0,0,0,.18)),url("grain.svg?v=2c053da");background-size:auto,auto,160px 160px;background-attachment:fixed}
 }
 .mono{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 #track{position:relative}
-#stage{position:sticky;top:0;z-index:1;height:100vh;height:100svh;height:100dvh;overflow:hidden;background:#131210}
+#stage{position:sticky;top:0;z-index:1;height:100vh;height:100svh;height:100lvh;overflow:hidden;background:#131210}
 canvas{position:absolute;top:0;left:0;display:block;background:#131210}
 #fade{position:absolute;left:0;right:0;bottom:0;height:36vh;height:36dvh;z-index:4;pointer-events:none;background:linear-gradient(to bottom,rgba(19,18,16,0),#131210 82%)}
-#pin{height:600vh;height:600svh;height:600dvh}
+#pin{height:600vh;height:600svh;height:600lvh}
 #page{position:relative;z-index:2;background:linear-gradient(to bottom,rgba(19,18,16,0),#131210 36vh)}
-#page::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.2;background:url("grain.svg?v=2c053da") 0 0/160px 160px repeat;mix-blend-mode:overlay}
+#page::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.2;background:url("grain.svg?v=2c053da") 0 0/160px 160px repeat;mix-blend-mode:overlay;will-change:transform}
 #page>*{position:relative;z-index:1}
 #load{position:absolute;inset:0;display:grid;place-items:center;background:#131210;z-index:5;transition:opacity .5s}
 #load span{display:block;opacity:.6;text-align:center}
@@ -83,47 +83,55 @@ footer{padding:50px 22px calc(70px + env(safe-area-inset-bottom));text-align:cen
 <figure><video data-src="memes/meme_vid_8.mp4?v=2c053da" muted loop playsinline autoplay preload="none"></video></figure>
 <figure><video data-src="memes/meme_vid_9.mp4?v=2c053da" muted loop playsinline autoplay preload="none"></video></figure>
 <figure><video data-src="memes/meme_vid_10.mp4?v=2c053da" muted loop playsinline autoplay preload="none"></video></figure>
+<figure><img src="memes/m2_gif_1.gif?v=2c053da" alt="" loading="lazy" decoding="async"></figure>
+<figure><img src="memes/m2_gif_2.gif?v=2c053da" alt="" loading="lazy" decoding="async"></figure>
+<figure><img src="memes/m2_img_1.jpg?v=2c053da" alt="" loading="lazy" decoding="async"></figure>
+<figure><img src="memes/m2_img_2.jpg?v=2c053da" alt="" loading="lazy" decoding="async"></figure>
+<figure><img src="memes/m2_img_3.jpg?v=2c053da" alt="" loading="lazy" decoding="async"></figure>
+<figure><img src="memes/m2_img_4.jpg?v=2c053da" alt="" loading="lazy" decoding="async"></figure>
+<figure><img src="memes/m2_img_5.jpg?v=2c053da" alt="" loading="lazy" decoding="async"></figure>
+<figure><img src="memes/m2_img_6.jpg?v=2c053da" alt="" loading="lazy" decoding="async"></figure>
+<figure><img src="memes/m2_img_7.jpg?v=2c053da" alt="" loading="lazy" decoding="async"></figure>
+<figure><video data-src="memes/m2_vid_1.mp4?v=2c053da" muted loop playsinline autoplay preload="none"></video></figure>
 </div></section>
 <footer class="mono">© Clapcat</footer>
 </div></div>
 <script>
-// Only the mat/floor clip, files 0144-0246. The outdoor walk before 0144 is a different shot.
+// Mat, floor, and post only. File 0168 is the first frame of that shot; 0246 is the final clap.
 const FRAMES=[];
-for(let i=143;i<246;i++)FRAMES.push(i);
+for(let i=167;i<246;i++)FRAMES.push(i);
 const N=FRAMES.length;
 const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false}),track=document.getElementById('track'),stage=document.getElementById('stage');
 const bmp=new Array(N);
-let shown=0,target=0,cur=-1,ready=false,appliedW=0,appliedH=0,appliedD=0;
+let shown=0,target=0,cur=-1,ready=false,appliedW=0,appliedD=0,viewH=0;
 function fit(){
-  const rect=stage.getBoundingClientRect();
-  const cssW=Math.ceil(rect.width),cssH=Math.ceil(rect.height);
-  if(cssW<2||cssH<2)return;
-  const d=Math.max(1,devicePixelRatio||1);
-  if(cssW===appliedW&&cssH===appliedH&&d===appliedD)return;
-  appliedW=cssW;appliedH=cssH;appliedD=d;
+  const cssW=stage.clientWidth;
+  if(cssW<2)return;
+  const d=Math.min(2,devicePixelRatio||1);
+  if(cssW===appliedW&&d===appliedD&&cv.width)return;
+  const cssH=stage.clientHeight;
+  if(cssH<2)return;
+  appliedW=cssW;appliedD=d;viewH=cssH;
   const bw=Math.round(cssW*d),bh=Math.round(cssH*d);
   cv.style.width=cssW+'px';cv.style.height=cssH+'px';
-  if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}
-  cur=-1;
-  if(ready)paint(Math.round(shown));
+  if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;cur=-1}
+  const i=Math.round(shown);
+  if(usable(bmp[i]))paint(i);
 }
-let resizeRAF=0;
-function scheduleFit(){if(resizeRAF)return;resizeRAF=requestAnimationFrame(()=>{resizeRAF=0;fit()})}
 function usable(im){return !!(im&&im.width>0&&im.height>0)}
-function nearest(i){i=Math.max(0,Math.min(N-1,i|0));for(let k=0;k<N;k++){const a=bmp[i-k],b=bmp[i+k];if(usable(a))return a;if(k&&usable(b))return b}return null}
 function paint(i){
   i=Math.max(0,Math.min(N-1,i|0));
-  const im=usable(bmp[i])?bmp[i]:nearest(i);
+  const im=bmp[i];
   if(!usable(im))return;
   const W=cv.width,H=cv.height;if(!W||!H)return;
   const iw=im.width,ih=im.height,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;
-  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  cx.imageSmoothingEnabled=true;
   cx.fillStyle='#131210';cx.fillRect(0,0,W,H);
   cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);
   cur=i;window.__frame=i;
 }
 function onScroll(){
-  const view=stage.clientHeight||innerHeight;
+  const view=viewH||innerHeight;
   const u=Math.min(1,Math.max(0,scrollY/(view*5)));
   target=u*(N-1);
 }
@@ -132,29 +140,31 @@ function tick(){
     const d=target-shown;
     shown=Math.abs(d)<.02?target:shown+d*.15;
     const i=Math.round(shown);
-    if(i!==cur)paint(i);
+    if(i!==cur&&usable(bmp[i]))paint(i);
   }
   requestAnimationFrame(tick);
+}
+async function decodeFrame(i){
+  const r=await fetch('seq_v2/'+String(FRAMES[i]+1).padStart(4,'0')+'.webp?v=2c053da');
+  bmp[i]=await createImageBitmap(await r.blob());
 }
 (async()=>{
   fit();
   const lp=document.getElementById('lp');
-  let done=0;
-  for(let k=0;k<N;k+=4){
-    await Promise.all(FRAMES.slice(k,k+4).map(async(fileIdx,j)=>{
-      const i=k+j;
-      const r=await fetch('seq_v2/'+String(fileIdx+1).padStart(4,'0')+'.webp?v=2c053da');
-      bmp[i]=await createImageBitmap(await r.blob());
-      done++;lp.textContent=Math.round(done/N*100)+'%';
-    }));
+  await decodeFrame(0);
+  paint(0);
+  const l=document.getElementById('load');
+  l.style.opacity=0;setTimeout(()=>l.style.display='none',400);
+  let done=1;lp.textContent=Math.round(done/N*100)+'%';
+  for(let k=1;k<N;k+=4){
+    const batch=[];
+    for(let j=0;j<4&&k+j<N;j++)batch.push(k+j);
+    await Promise.all(batch.map(async i=>{await decodeFrame(i);done++;lp.textContent=Math.round(done/N*100)+'%'}));
   }
-  onScroll();shown=target;paint(Math.round(shown));
-  const l=document.getElementById('load');l.style.opacity=0;setTimeout(()=>l.style.display='none',500);
+  onScroll();
   ready=true;window.__ready=true;window.__frames=N;
 })();
-addEventListener('resize',scheduleFit);
-if(window.visualViewport)visualViewport.addEventListener('resize',scheduleFit);
-if(window.ResizeObserver)new ResizeObserver(scheduleFit).observe(stage);
+addEventListener('resize',fit,{passive:true});
 addEventListener('scroll',onScroll,{passive:true});onScroll();requestAnimationFrame(tick);
 // color / b&w
 const sw=document.getElementById('sw');
