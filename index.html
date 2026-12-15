@@ -12,7 +12,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{margin:0;background:#131210;min-height:100vh;min-height:100svh;min-height:100dvh}
 body{margin:0;background:transparent;min-height:100vh;min-height:100svh;min-height:100dvh;color:#f2efe6;font-family:'IBM Plex Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.16;background:url("grain.svg?v=52ab039") 0 0/160px 160px repeat;mix-blend-mode:normal;opacity:.07;will-change:transform}
+body::before{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.16;background:url("grain.svg?v=52ab039") 0 0/160px 160px repeat;mix-blend-mode:overlay;will-change:transform}
 body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.4) 100%),linear-gradient(90deg,rgba(0,0,0,.22),transparent 12%,transparent 88%,rgba(0,0,0,.22));will-change:transform}
 @media(min-width:1000px){
  body::before,body::after{display:none}
@@ -27,7 +27,7 @@ canvas{position:absolute;top:0;left:0;display:block;background:#131210}
 #hint b{display:block;font-family:'UnifrakturMaguntia',serif;font-weight:400;font-size:clamp(48px,12vw,140px);line-height:1;color:#e8dcc0;text-shadow:0 2px 14px rgba(0,0,0,.8)}
 #hint i{display:block;width:16px;height:16px;margin:14px auto 0;border-right:1.5px solid #e8dcc0;border-bottom:1.5px solid #e8dcc0;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:rotate(45deg) translate3d(0,0,0)}50%{transform:rotate(45deg) translate3d(0,7px,0)}}
-#pin{height:830vh;height:830svh;height:830lvh}
+#pin{height:870vh;height:870svh;height:870lvh}
 #page{position:relative;z-index:2;background:linear-gradient(to bottom,rgba(19,18,16,0),#131210 36vh)}
 #page::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.2;background:url("grain.svg?v=52ab039") 0 0/160px 160px repeat;mix-blend-mode:overlay;will-change:transform}
 #page>*{position:relative;z-index:1}
@@ -136,7 +136,7 @@ let shown=0,target=0,cur=-1,ready=false,appliedW=0,appliedD=0,viewH=0;
 function fit(){
   const cssW=stage.clientWidth;
   if(cssW<2)return;
-  const d=Math.min(innerWidth<1100?1.5:2,devicePixelRatio||1);
+  const d=Math.min(2,devicePixelRatio||1);
   if(cssW===appliedW&&d===appliedD&&cv.width)return;
   const cssH=stage.clientHeight;
   if(cssH<2)return;
